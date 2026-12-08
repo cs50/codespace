@@ -26,30 +26,30 @@ RUN sed --in-place 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/
     rm --force --recursive glibc*
 
 
-# Install Lua 5.x
-# https://www.lua.org/download.html
+# Install Lua 5.4.x (5.4.9 is the final 5.4 release; 5.5 is a new language version)
+# https://www.lua.org/versions.html
 RUN cd /tmp && \
-    curl --remote-name https://www.lua.org/ftp/lua-5.4.7.tar.gz && \
-    tar xzf lua-5.4.7.tar.gz && \
-    rm --force lua-5.4.7.tar.gz && \
-    cd lua-5.4.7 && \
+    curl --remote-name https://www.lua.org/ftp/lua-5.4.9.tar.gz && \
+    tar xzf lua-5.4.9.tar.gz && \
+    rm --force lua-5.4.9.tar.gz && \
+    cd lua-5.4.9 && \
     make all install && \
     cd .. && \
-    rm --force --recursive /tmp/lua-5.4.7
+    rm --force --recursive /tmp/lua-5.4.9
 
 
 # Install noVNC (VNC client)
 RUN cd /tmp && \
-    curl --location --remote-name https://github.com/novnc/noVNC/archive/refs/tags/v1.5.0.zip && \
-    unzip v1.5.0.zip && \
-    rm --force v1.5.0.zip && \
-    cd noVNC-1.5.0/utils && \
+    curl --location --remote-name https://github.com/novnc/noVNC/archive/refs/tags/v1.7.0.zip && \
+    unzip v1.7.0.zip && \
+    rm --force v1.7.0.zip && \
+    cd noVNC-1.7.0/utils && \
     curl --location --remote-name https://github.com/novnc/websockify/archive/refs/heads/master.tar.gz && \
     tar xzf master.tar.gz && \
     mv websockify-master websockify && \
     rm --force master.tar.gz && \
     cd ../.. && \
-    mv noVNC-1.5.0 /opt/noVNC
+    mv noVNC-1.7.0 /opt/noVNC
 
 
 # Install VS Code extensions
@@ -164,7 +164,7 @@ RUN (type -p wget >/dev/null || (sudo apt update && sudo apt-get install wget -y
 # Pinned, so that a rebuild for an unrelated reason cannot change what students get. Pillow must
 # produce the same JPEGs as the Pillow in cs50/check, which byte-hashes students' output.
 RUN pip3 install --no-cache-dir \
-        black==26.10.1 \
+        black==26.12.0 \
         djhtml==3.0.11 \
         matplotlib==3.11.2 \
         pillow==13.0.0 \
