@@ -31,8 +31,10 @@ if run "$IMAGE" bash --login -c 'test -f /etc/profile.d/help50.sh -a -f /opt/cs5
         for f in _helped _helpful _helpless _help50_button _alert _ansi; do declare -F "$f" > /dev/null || { echo "missing $f" >&2; exit 1; }; done &&
         declare -f _help50_button | grep -q command50'
 
+    # Enable errexit inside each test body, after the login profile has run.
     check "help50 shows advice with redirected stdin and clears the previous button"
-    run "$IMAGE" bash --login -ec '
+    run "$IMAGE" bash --login -c '
+        set -e
         command50() { :; }
         _helpless "cat: x: No such file" "cat x" > notice <<< ignored
         grep -q help50 notice
@@ -48,7 +50,8 @@ if run "$IMAGE" bash --login -c 'test -f /etc/profile.d/help50.sh -a -f /opt/cs5
     '
 
     check "the duck gets the unformatted transcript even with redirected stdin"
-    run "$IMAGE" bash --login -ec '
+    run "$IMAGE" bash --login -c '
+        set -e
         _alert() { :; }
         _help50_button() { printf "%s\n%s" "$1" "$2"; }
         output=$(printf "first line\nerror in \`my  file\`")
