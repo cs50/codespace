@@ -31,21 +31,31 @@ if run "$IMAGE" bash --login -c 'test -f /etc/profile.d/help50.sh -a -f /opt/cs5
         for f in _helped _helpful _helpless _help50_button _alert _ansi; do declare -F "$f" > /dev/null || { echo "missing $f" >&2; exit 1; }; done &&
         declare -f _help50_button | grep -q command50'
 
-    check "hooks behave: advice is printed, empty output is ignored (no extension server needed)"
-    run "$IMAGE" bash --login -c '
-        _helpful "Did you mean \`ls\`?" 2>&1 | grep -q "Did you mean" &&
-        test -z "$(_helpless "" 2>&1)" &&
-        test -z "$(_helpless "   " 2>&1)" &&
-        _helpless "cat: x: No such file" 2>&1 | grep -q help50'
+    check "help50 shows advice with redirected stdin and clears the previous button"
+    run "$IMAGE" bash --login -ec '
+        command50() { :; }
+        _helpless "cat: x: No such file" "cat x" > notice <<< ignored
+        grep -q help50 notice
+        test "$_HELP50_BUTTON" = 1
 
-    # _help50_button discards command50's output, so stub it to see the payload
-    check "the duck gets the command line and output as a transcript (or output alone without a command)"
-    run "$IMAGE" bash --login -c '
+        # Keep the hooks in this shell so aliases and button state persist.
+        _helpful "Did you mean \`ls\`?" > advice <<< ignored
+        test "$(cat advice)" = "$(printf "\033[33mDid you mean \033[1mls\033[22m?\033[39m")"
+        test -z "$_HELP50_BUTTON"
+        test "${BASH_ALIASES[yes]}" = _rhetorical
+        test -z "$(_helpless "" <<< ignored)"
+        test -z "$(_helpless "   " <<< ignored)"
+    '
+
+    check "the duck gets the unformatted transcript even with redirected stdin"
+    run "$IMAGE" bash --login -ec '
         _alert() { :; }
-        _help50_button() { printf "%s" "$2"; }
-        test "$(_helpless "cat: x: No such file" "cat x")" = "$(printf "%s\n%s" "$ cat x" "cat: x: No such file")" &&
-        test "$(_helpless "cat: x: No such file")" = "cat: x: No such file" &&
-        test -z "$(_helpless "   " "cat x")"'
+        _help50_button() { printf "%s\n%s" "$1" "$2"; }
+        output=$(printf "first line\nerror in \`my  file\`")
+        test "$(_helpless "$output" "cat x" <<< ignored)" = "$(printf "ask\n$ cat x\n%s" "$output")"
+        test "$(_helpless "$output" <<< ignored)" = "$(printf "ask\n%s" "$output")"
+        test -z "$(_helpless "   " "cat x" <<< ignored)"
+    '
 
     check "root shells (Sysadmins profile) do not start help50"
     run --user root "$IMAGE" bash --login -c 'test -z "${HELP50:-}" && ! declare -F _helpful > /dev/null'
