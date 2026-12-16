@@ -105,13 +105,24 @@ if [ `id -u` -ne 0 ]; then
         fi
     }
 
-    # A helper had advice: show it here, as in cs50/cli. No button, since the advice is
-    # already on screen; a button still showing is about an earlier command.
+    # Use actual newlines in messages. Backslashes in advice should print literally.
+    _help50_alert() {
+        if declare -F _cli_input > /dev/null; then
+            _ansi "$1" | _alert
+        else
+            # Before cs50/cli#267, _alert takes an argument and runs echo -e.
+            local text
+            text=$(_ansi "$1")
+            _alert "${text//\\/\\\\}"
+        fi
+    }
+
+    # Show local advice and clear any button left by an earlier command.
     _helpful() {
         for name in n no y yes; do
             alias $name=_rhetorical # Intercept answers to the rhetorical question
         done
-        _alert "$(_ansi "$1")"
+        _help50_alert "$1"
         _help50_hide
     }
 
@@ -124,7 +135,7 @@ if [ `id -u` -ne 0 ]; then
             _help50_hide
             return
         fi
-        _alert "$(_ansi "🦆 Click \`help50\` above for help with that error.")"
+        _help50_alert "🦆 Click \`help50\` above for help with that error."
         if [[ -n "$2" ]]; then
             _help50_button ask "$ $2"$'\n'"$1"
         else
