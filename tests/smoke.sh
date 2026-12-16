@@ -45,8 +45,8 @@ if run "$IMAGE" bash --login -c 'test -f /etc/profile.d/help50.sh -a -f /opt/cs5
         test "$(cat advice)" = "$(printf "\033[33mDid you mean \033[1mls\033[22m?\033[39m")"
         test -z "$_HELP50_BUTTON"
         test "${BASH_ALIASES[yes]}" = _rhetorical
-        test -z "$(_helpless "" <<< ignored)"
-        test -z "$(_helpless "   " <<< ignored)"
+        test -z "$(_helpless "" 2>&1 <<< ignored)"
+        test -z "$(_helpless "   " 2>&1 <<< ignored)"
     '
 
     check "the duck gets the unformatted transcript even with redirected stdin"
@@ -57,7 +57,7 @@ if run "$IMAGE" bash --login -c 'test -f /etc/profile.d/help50.sh -a -f /opt/cs5
         output=$(printf "first line\nerror in \`my  file\`")
         test "$(_helpless "$output" "cat x" <<< ignored)" = "$(printf "ask\n$ cat x\n%s" "$output")"
         test "$(_helpless "$output" <<< ignored)" = "$(printf "ask\n%s" "$output")"
-        test -z "$(_helpless "   " "cat x" <<< ignored)"
+        test -z "$(_helpless "   " "cat x" 2>&1 <<< ignored)"
     '
 
     check "root shells (Sysadmins profile) do not start help50"
