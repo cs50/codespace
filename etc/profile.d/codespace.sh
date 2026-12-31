@@ -85,7 +85,8 @@ if [ `id -u` -ne 0 ]; then
 
     # Rewrite URLs in stdout
     http-server() {
-        command http-server "$@" | _hostname | _version | uniq
+        # GNU's uniq, since Ubuntu's (uutils) holds back all output until the server stops
+        command http-server "$@" | _hostname | _version | gnuuniq
     }
 
     # help50 hooks, called by _help50 in /etc/profile.d/help50.sh after each command.
