@@ -66,6 +66,11 @@ else
     skip "help50 checks: base image has no help50 (cs50/cli without #210)"
 fi
 
+# When the shell exits, the container stops, so output that a filter still holds back is lost
+check "http-server prints its URL while it runs"
+run --tty --env CODESPACE_NAME=smoke --env GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN=app.github.dev "$IMAGE" bash --login -c '
+    cd "$(mktemp -d)" && { http-server & sleep 5; }' | grep "https://smoke-8080.app.github.dev" > /dev/null
+
 check "help50 extension is packaged for installation"
 run "$IMAGE" bash --login -c 'test -f /opt/cs50/extensions/help50-0.0.1.vsix && command -v command50 > /dev/null'
 
